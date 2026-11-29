@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-28 01:04:21",
+  "updated_at": "2026-11-29 01:04:44",
   "items": {
     "https://github.com/wwwweeia/palantir-aip-study/blob/main/01-palantir-aip-ontology.md": {
       "url": "https://github.com/wwwweeia/palantir-aip-study/blob/main/01-palantir-aip-ontology.md",
@@ -285,9 +285,39 @@
       "summary": "Palantir AIP 官方产品文档核心模块拆解：AIP 官方文档：AI 伦理治理与人工审查闭环",
       "score": 8,
       "reason": "构建 AI 伦理治理与人工审查闭环机制，包含人类反馈注入、决策可追溯性、模型行为审计、合规性检查点设置等关键环节",
-      "status": "unread",
+      "status": "sent",
       "added_at": "2026-11-16",
-      "sent_at": ""
+      "sent_at": "2026-11-29",
+      "bitable_synced": true,
+      "insight_archive": {
+        "title": "AI伦理治理：把公平性检测嵌入数据准备与模型评估全链路",
+        "feature_tag": "权限安全与Evals评测",
+        "arch_layer": "L5 安全治理与工程落地 (Markings 权限 / 架构理念 / FDE 模式)",
+        "arch_position": "横跨数据层到部署层的治理框架，将公平性、可解释性、可靠性、可追溯性等原则落实为平台内置能力而非事后合规检查",
+        "related_history": "与已推送的AIP Evals评测基准互补——本文聚焦Evals在公平性子集对比中的具体用法，以及Sensitive Data Scanner、Data Lineage等此前未拆解的治理组件",
+        "core_concept": "AI偏见可能来自数据也可能来自模型本身，需要在数据准备阶段和模型评估阶段分别设置检测机制，而不是只在上线后做一次性合规审查。",
+        "product_mechanics": [
+          "Sensitive Data Scanner在数据集中自动识别受保护属性与潜在偏见来源，Modeling Objectives的子集评估按人群分组对比模型表现以暴露聚合指标掩盖的差异影响，两层检测结果驱动重采样或补充数据等针对性修正。"
+        ],
+        "scenario_usage": "适用于涉及人群分类决策的AI场景（如信贷审批、招聘筛选），需在模型上线前证明不同群体间无系统性歧视",
+        "aip_inspiration": [
+          "关键设计在于把公平性检测拆成数据层和模型层两道独立关卡——即使数据质量合格，模型仍可能产生不平等表现，因此子集评估不可省略。"
+        ],
+        "feature_specs": [
+          {
+            "component_name": "Sensitive Data Scanner（敏感数据与偏见源扫描）",
+            "arch_layer": "L3 Agent 编排与评测层 (AIP Logic / Agent Studio / AIP Evals)",
+            "palantir_spec": "在数据集层面自动识别受保护属性（如人口统计特征）和潜在偏见来源，让团队在模型训练开始之前就能主动评估公平性风险。它配合Data Health Monitoring持续监测数据的代表性和质量，发现特定人群被系统性地过多或过少代表时及时预警，从数据源头降低下游模型产生歧视性输出的概率。",
+            "our_action": "适用于训练数据涉及人群属性的业务场景，核心思路是把偏见检测前置到数据准备环节而非等模型上线后再补救，让数据团队和业务团队在同一个扫描结果上对齐风险认知。"
+          },
+          {
+            "component_name": "Workflow Lineage（AI工作流血缘追踪）",
+            "arch_layer": "L3 Agent 编排与评测层 (AIP Logic / Agent Studio / AIP Evals)",
+            "palantir_spec": "提供AI如何驱动应用逻辑和决策动作的完整可视化链路，让人能看清一个业务决策背后经过了哪些AI处理步骤。它与Data Lineage（数据血缘）互补——后者追踪数据来源和变换依赖，Workflow Lineage则追踪AI在应用层的调用路径，两者结合审计日志构成从原始数据到最终决策的全程可追溯记录。",
+            "our_action": "适用于需要向监管方或内部审计解释'这个AI决策是怎么来的'的场景，核心设计是把数据流转和AI调用路径分层记录，让技术团队和合规团队各取所需地回溯问题根因。"
+          }
+        ]
+      }
     },
     "https://www.palantir.com/docs/foundry/aip/best-practices-prompt-engineering/": {
       "url": "https://www.palantir.com/docs/foundry/aip/best-practices-prompt-engineering/",
@@ -2793,9 +2823,33 @@
       "full_text": "",
       "score": 9,
       "feature_focus": "Interface 抽象实现不同业务实体共性属性与统一动作的多态建模能力",
-      "status": "unread",
+      "status": "sent",
       "added_at": "2026-11-16",
-      "sent_at": ""
+      "sent_at": "2026-11-29",
+      "bitable_synced": true,
+      "insight_archive": {
+        "title": "Interfaces：跨实体共性属性与统一动作的多态抽象",
+        "feature_tag": "Ontology与动作建模",
+        "arch_layer": "L2 本体与动作层 (Ontology / Object Views / Action Types / Functions)",
+        "arch_position": "位于 Ontology 对象类型体系之上，为不同业务实体提供共性属性与统一动作的抽象契约层",
+        "related_history": "与已推送的 Action Types（动作参数校验与写回）形成互补——Action Types 定义单个动作的执行规则，Interfaces 则让同一个动作能跨多种实体类型统一触发",
+        "core_concept": "不同业务实体拥有相似属性和操作需求时，逐一重复建模成本高且难以统一调用，需要一层多态抽象来收敛共性。",
+        "product_mechanics": [
+          "Interface 声明一组共性属性与可执行动作的契约，多个 Object Type 各自实现该接口并映射自身字段；平台侧通过 Actions on Interfaces 机制，让同一个动作定义直接作用于所有实现了该接口的实体，无需按类型逐一绑定。"
+        ],
+        "scenario_usage": "例如「设备」「车辆」「传感器」三类实体都需要「标记异常」操作，通过共享 Interface 只定义一次动作即可覆盖全部类型",
+        "aip_inspiration": [
+          "核心设计亮点在于将动作绑定从具体实体类型提升到接口契约层，使 Agent 或应用只需面向接口编程，新增实体类型实现接口即自动获得已有动作能力，扩展成本极低。"
+        ],
+        "feature_specs": [
+          {
+            "component_name": "Actions on Interfaces（接口级统一动作绑定）",
+            "arch_layer": "L2 本体与动作层 (Ontology / Object Views / Action Types / Functions)",
+            "palantir_spec": "在 Ontology 中，一个 Action Type 可以绑定到 Interface 而非某个具体 Object Type。所有实现该 Interface 的实体自动继承这个动作入口，动作参数通过接口声明的共性属性进行映射。这样同一个业务操作（如审批、状态变更）只需定义一次，就能在多态实体上统一执行，避免按类型重复配置。",
+            "our_action": "适用于平台中存在大量结构相似但来源不同的业务实体需要共享同一套操作流程的场景。核心思路是把动作的绑定目标从具体类型抽象为接口契约，让操作定义与实体类型解耦，降低多类型场景下的维护成本。"
+          }
+        ]
+      }
     },
     "https://www.palantir.com/docs/foundry/object-views/overview": {
       "url": "https://www.palantir.com/docs/foundry/object-views/overview",
@@ -2806,9 +2860,33 @@
       "full_text": "",
       "score": 9,
       "feature_focus": "Object Views 构建单个业务实体的全景视图与可执行 Action 操作中枢",
-      "status": "unread",
+      "status": "sent",
       "added_at": "2026-11-16",
-      "sent_at": ""
+      "sent_at": "2026-11-29",
+      "bitable_synced": true,
+      "insight_archive": {
+        "title": "Object Views：单实体全景视图与操作中枢",
+        "feature_tag": "Ontology与动作建模",
+        "arch_layer": "L2 本体与动作层 (Ontology / Object Views / Action Types / Functions)",
+        "arch_position": "位于 Ontology 对象类型定义之上、Workshop 等应用之下的「单实体消费层」——把对象属性、关联关系和可执行动作聚合为一个面向业务用户的标准化全景页面，是用户从「看到数据」到「做出操作」的最短路径入口。",
+        "related_history": "与已推送的 Action Types（动作参数校验与写回）形成上下游关系：Action Types 定义「能做什么操作」，Object Views 决定「在哪个上下文里触发这些操作」；与 Interfaces 多态抽象互补——Interface 解决跨实体共性建模，Object Views 解决单实体信息聚合与操作可达性。",
+        "core_concept": "业务用户查看单个实体时需要在多个系统间跳转拼凑信息并找到操作入口，Object Views 将属性、关联和可执行动作收敛到一个标准化全景页面消除上下文切换。",
+        "product_mechanics": [
+          "基于 Ontology 中已定义的对象类型及其属性、Link 关联和绑定的 Action Types，自动渲染出该实体的全景详情页，用户在同一个视图内既能浏览完整上下文也能直接发起已授权的业务动作。"
+        ],
+        "scenario_usage": "适用于任何需要「看一个东西的全貌然后立刻做决策」的场景：客服看一个工单的全部历史并一键升级、采购看一个供应商的资质与订单并发起审批、运维看一台设备状态并触发维修工单。",
+        "aip_inspiration": [
+          "核心设计亮点是把「信息展示」和「操作触发」绑定在同一个实体上下文里，让 AI Agent 推荐的动作天然带有完整的对象语境，而非脱离业务场景的孤立指令。"
+        ],
+        "feature_specs": [
+          {
+            "component_name": "Object Views（单实体全景操作视图）",
+            "arch_layer": "L2 本体与动作层 (Ontology / Object Views / Action Types / Functions)",
+            "palantir_spec": "Object Views 为 Ontology 中每个对象实例生成一个标准化的详情页面，把该对象自身的属性值、通过 Link Types 关联到的上下游实体、以及该对象类型上绑定的所有可执行 Action Types 聚合呈现。用户无需跳转到其他应用就能在同一页面完成「阅读理解实体全貌 → 选择并执行动作」的完整流程，动作的参数会自动继承当前对象上下文。",
+            "our_action": "解决的核心痛点是业务人员在多个系统间反复跳转才能拼出一个实体的完整画面再找操作入口。设计思路是以 Ontology 对象为锚点，把展示层和操作层合一，让每个实体自带「能看什么」和「能做什么」的完整定义。"
+          }
+        ]
+      }
     },
     "https://www.palantir.com/docs/foundry/object-permissioning/overview": {
       "url": "https://www.palantir.com/docs/foundry/object-permissioning/overview",
@@ -3501,7 +3579,7 @@
       "full_text": "",
       "score": 7,
       "feature_focus": "从零搭建外部租户门户的 OSDK 实现细节（与 React Tenant Portal 主题重复）",
-      "status": "unread",
+      "status": "insufficient_content",
       "added_at": "2026-11-18",
       "sent_at": "",
       "fetch_fail_count": 2
@@ -4447,7 +4525,8 @@
       "feature_focus": "AIP Evals深度教程：版本固定、重复测试、多次运行对比与阈值扫描的LLM评估机制",
       "status": "unread",
       "added_at": "2026-11-26",
-      "sent_at": ""
+      "sent_at": "",
+      "fetch_fail_count": 1
     },
     "https://www.youtube.com/watch?v=uXN_GQYmT7s": {
       "url": "https://www.youtube.com/watch?v=uXN_GQYmT7s",
@@ -4458,7 +4537,7 @@
       "full_text": "",
       "score": 9,
       "feature_focus": "AIP Evolve：多 AI FDE 智能体自动改进 Foundry 中 AI 系统，并以 Proposal（变更提案）形式供人工审查的自演进与可控性机制",
-      "status": "unread",
+      "status": "insufficient_content",
       "added_at": "2026-11-27",
       "sent_at": "",
       "fetch_fail_count": 2
@@ -4563,7 +4642,7 @@
       "full_text": "",
       "score": 10,
       "feature_focus": "CTO Shyam Sankar 完整演示 AIP Assist / AIP Logic / AIP Automate 三大核心模块的功能设计与交互流程",
-      "status": "unread",
+      "status": "insufficient_content",
       "added_at": "2026-11-27",
       "sent_at": "",
       "fetch_fail_count": 2
@@ -4619,7 +4698,7 @@
       "status": "unread",
       "added_at": "2026-11-28",
       "sent_at": "",
-      "fetch_fail_count": 1
+      "fetch_fail_count": 2
     },
     "https://lastpagefirst.substack.com/p/palantir-chabad-washington-lobbying": {
       "url": "https://lastpagefirst.substack.com/p/palantir-chabad-washington-lobbying",
@@ -4697,6 +4776,19 @@
       "feature_focus": "无产品切面：科技行业每日要闻汇编（芯片管制、车企言论、招聘等）",
       "status": "rejected",
       "added_at": "2026-11-28",
+      "sent_at": ""
+    },
+    "https://medium.com/@shokribardiya0/intelligence-ai-systems-the-classified-ai-ecosystem-c7c8bef23b6f?source=rss------palantir-5": {
+      "url": "https://medium.com/@shokribardiya0/intelligence-ai-systems-the-classified-ai-ecosystem-c7c8bef23b6f?source=rss------palantir-5",
+      "raw_url": "",
+      "title": "Intelligence AI Systems: The Classified AI Ecosystem",
+      "source": "Medium Palantir 深度专栏",
+      "summary": "An Investigation into Government LLMs, Intelligence Infrastructure, and the Strategic Relationship Between Palantir, OpenAI, and Anthropic Continue reading on Medium »",
+      "full_text": "",
+      "score": 3,
+      "feature_focus": "Palantir 与 OpenAI/Anthropic 在政府机密级 LLM 基础设施上的战略合作关系与生态定位（偏宏观战略叙事，无具体产品功能拆解）",
+      "status": "rejected",
+      "added_at": "2026-11-29",
       "sent_at": ""
     }
   }

@@ -16,10 +16,13 @@
 [L5 安全治理与落地范式] Markings 细粒度权限穿透  |  可解释审计追踪  |  FDE 驻场工程孵化模式
 ```
 
-## 📅 已推送洞察总览表（共 33 篇）
+## 📅 已推送洞察总览表（共 36 篇）
 
 | 推送日期 | 架构层级 | 洞察标题 | 核心功能切面 | 来源 |
 | :--- | :--- | :--- | :--- | :--- |
+| 2026-11-29 | L2 本体与动作层 | **Interfaces：跨实体共性属性与统一动作的多态抽象** | Interface 抽象实现不同业务实体共性属性与统一动作的多态建模能力 | [Palantir 官方产品文档](https://www.palantir.com/docs/foundry/interfaces/interface-overview) |
+| 2026-11-29 | L2 本体与动作层 | **Object Views：单实体全景视图与操作中枢** | Object Views 构建单个业务实体的全景视图与可执行 Action 操作中枢 | [Palantir 官方产品文档](https://www.palantir.com/docs/foundry/object-views/overview) |
+| 2026-11-29 | L5 安全治理与工程落地 | **AI伦理治理：把公平性检测嵌入数据准备与模型评估全链路** |  | [Palantir AIP 官方文档](https://www.palantir.com/docs/foundry/aip/ethics-governance/) |
 | 2026-11-28 | L2 本体与动作层 | **Action Types：把业务写操作做成可校验的标准动作** | Ontology 中 Action Types 的参数校验、权限规则、副作用与业务操作写回机制 | [Palantir 官方产品文档](https://www.palantir.com/docs/foundry/action-types/overview) |
 | 2026-11-28 | L2 本体与动作层 | **Action Webhooks：动作触发外部系统写回** | Action Webhooks 实现 Ontology 决策动作到外部 ERP/SAP/CRM 系统的实时反向写回 | [Palantir 官方产品文档](https://www.palantir.com/docs/foundry/action-types/webhooks) |
 | 2026-11-28 | L3 Agent 编排与评测层 | **Regional GPU Hubs：LoRA 适配器热部署到共享算力池** | DevCon 7 发布的 Regional GPU Hubs 与 Multi-Adapter Deployments：Model Studio 训练 LoRA adapter 到生产部署的主权算力链路 | [X @PalantirTech (官方产品与DevCon动态)](https://x.com/PalantirTech/status/2122426136520953879) |
@@ -69,7 +72,25 @@
   - 取舍差异：放弃了数据库原生 upsert 能力，要求开发者自行用窗口函数建模 latest-state-per-key；换来的是每次构建都有事务级原子性和可回溯的版本链，失败不会污染下游消费
   - 最小实现要素：需定义 changelog 表含业务主键、updated_at、ingested_at 三个排序字段；transform 元数据存 semantic_version 整型与 last_committed_offset；输出表按业务日期分区；校验规则为 cast 后 null_rate 超阈值则 FAIL 阻断提交
 
-## L2 本体与动作层 (Ontology / Object Views / Action Types / Functions)（已沉淀 6 篇）
+## L2 本体与动作层 (Ontology / Object Views / Action Types / Functions)（已沉淀 8 篇）
+
+### [2026-11-29] Interfaces：跨实体共性属性与统一动作的多态抽象
+- **原文**：[Palantir 官方产品文档 — Ontology 官方文档：Interfaces（本体接口抽象与多态建模）](https://www.palantir.com/docs/foundry/interfaces/interface-overview)
+- **1. 解决什么业务痛点**：不同业务实体拥有相似属性和操作需求时，逐一重复建模成本高且难以统一调用，需要一层多态抽象来收敛共性。
+- **2. 这个功能是怎么工作的**：
+  - Interface 声明一组共性属性与可执行动作的契约，多个 Object Type 各自实现该接口并映射自身字段；平台侧通过 Actions on Interfaces 机制，让同一个动作定义直接作用于所有实现了该接口的实体，无需按类型逐一绑定。
+- **业务场景实例**：例如「设备」「车辆」「传感器」三类实体都需要「标记异常」操作，通过共享 Interface 只定义一次动作即可覆盖全部类型
+- **3. 产品设计亮点与取舍**：
+  - 核心设计亮点在于将动作绑定从具体实体类型提升到接口契约层，使 Agent 或应用只需面向接口编程，新增实体类型实现接口即自动获得已有动作能力，扩展成本极低。
+
+### [2026-11-29] Object Views：单实体全景视图与操作中枢
+- **原文**：[Palantir 官方产品文档 — Ontology 官方文档：Object Views（对象全景视图与操作中枢）](https://www.palantir.com/docs/foundry/object-views/overview)
+- **1. 解决什么业务痛点**：业务用户查看单个实体时需要在多个系统间跳转拼凑信息并找到操作入口，Object Views 将属性、关联和可执行动作收敛到一个标准化全景页面消除上下文切换。
+- **2. 这个功能是怎么工作的**：
+  - 基于 Ontology 中已定义的对象类型及其属性、Link 关联和绑定的 Action Types，自动渲染出该实体的全景详情页，用户在同一个视图内既能浏览完整上下文也能直接发起已授权的业务动作。
+- **业务场景实例**：适用于任何需要「看一个东西的全貌然后立刻做决策」的场景：客服看一个工单的全部历史并一键升级、采购看一个供应商的资质与订单并发起审批、运维看一台设备状态并触发维修工单。
+- **3. 产品设计亮点与取舍**：
+  - 核心设计亮点是把「信息展示」和「操作触发」绑定在同一个实体上下文里，让 AI Agent 推荐的动作天然带有完整的对象语境，而非脱离业务场景的孤立指令。
 
 ### [2026-11-28] Action Types：把业务写操作做成可校验的标准动作
 - **原文**：[Palantir 官方产品文档 — Ontology 官方文档：Action Types（动作类型）与业务闭环](https://www.palantir.com/docs/foundry/action-types/overview)
@@ -320,7 +341,16 @@
   - 取舍差异：放弃了通用REST API的灵活性，外部应用只能调用注册时勾选的Object Types和Actions，无法绕过Schema约束自由拼查询；换来的是编译期类型安全和统一的鉴权收敛，省掉每个应用自建OAuth和序列化层的重复工作
   - 最小实现要素：需定义应用注册表(app_id, allowed_object_types[], allowed_action_types[])、代码生成器读取Ontology Schema输出强类型客户端、SDK内置OAuth token刷新逻辑、Action调用前本地参数校验器(必填检查+枚举白名单)
 
-## L5 安全治理与工程落地 (Markings 权限 / 架构理念 / FDE 模式)（已沉淀 9 篇）
+## L5 安全治理与工程落地 (Markings 权限 / 架构理念 / FDE 模式)（已沉淀 10 篇）
+
+### [2026-11-29] AI伦理治理：把公平性检测嵌入数据准备与模型评估全链路
+- **原文**：[Palantir AIP 官方文档 — AIP 官方文档：AI 伦理治理与人工审查闭环](https://www.palantir.com/docs/foundry/aip/ethics-governance/)
+- **1. 解决什么业务痛点**：AI偏见可能来自数据也可能来自模型本身，需要在数据准备阶段和模型评估阶段分别设置检测机制，而不是只在上线后做一次性合规审查。
+- **2. 这个功能是怎么工作的**：
+  - Sensitive Data Scanner在数据集中自动识别受保护属性与潜在偏见来源，Modeling Objectives的子集评估按人群分组对比模型表现以暴露聚合指标掩盖的差异影响，两层检测结果驱动重采样或补充数据等针对性修正。
+- **业务场景实例**：适用于涉及人群分类决策的AI场景（如信贷审批、招聘筛选），需在模型上线前证明不同群体间无系统性歧视
+- **3. 产品设计亮点与取舍**：
+  - 关键设计在于把公平性检测拆成数据层和模型层两道独立关卡——即使数据质量合格，模型仍可能产生不平等表现，因此子集评估不可省略。
 
 ### [2026-11-26] AIP安全架构：第三方模型零留存与区域端点路由
 - **原文**：[Palantir AIP 官方文档 — AIP 官方文档：AIP 安全架构与数据护栏](https://www.palantir.com/docs/foundry/aip/aip-security/)
