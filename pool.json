@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-29 01:04:44",
+  "updated_at": "2026-11-30 01:04:11",
   "items": {
     "https://github.com/wwwweeia/palantir-aip-study/blob/main/01-palantir-aip-ontology.md": {
       "url": "https://github.com/wwwweeia/palantir-aip-study/blob/main/01-palantir-aip-ontology.md",
@@ -191,10 +191,33 @@
       "summary": "Palantir AIP 官方产品文档核心模块拆解：AIP 官方文档：用 Markings 控制 LLM 数据访问权限",
       "score": 8,
       "reason": "深入讲解 Markings 权限控制机制，涵盖 LLM 数据访问的细粒度隔离策略、基于上下文的权限继承与审计追踪，是企业级安全架构的关键组成部分",
-      "status": "unread",
+      "status": "sent",
       "added_at": "2026-11-16",
-      "sent_at": "",
-      "bitable_synced": false
+      "sent_at": "2026-11-30",
+      "bitable_synced": true,
+      "insight_archive": {
+        "title": "Markings：用白名单管住 LLM 能碰哪些数据",
+        "feature_tag": "权限安全与Evals评测",
+        "arch_layer": "L5 安全治理与工程落地 (Markings 权限 / 架构理念 / FDE 模式)",
+        "arch_position": "位于 AIP 模型调用入口的安全准入层，在请求到达语言模型之前做强制拦截，覆盖交互式使用与自动化工作流两条路径。",
+        "related_history": "此前推送的 AI 伦理治理侧重人工审查闭环，本篇聚焦更前置的数据访问隔离——在请求发出前就按 Marking 白名单决定放行或拒绝，两者形成从准入到审查的分层管控。",
+        "core_concept": "防止用户会话中携带的高敏感级别数据通过 LLM 请求泄露给未授权的模型，即使请求本身并未显式包含该敏感数据。",
+        "product_mechanics": [
+          "AIP 检查发起请求的用户会话令牌上所有可用的强制 Marking，只要有任何一个不在管理员配置的白名单内就拒绝整个请求，无论本次请求实际携带的数据是否带有该 Marking；此规则同时适用于交互使用和自动化工作流。"
+        ],
+        "scenario_usage": "企业内不同部门用户拥有不同数据密级访问权限，管理员需要确保高密级用户的会话不会将敏感上下文送入未经审批的外部模型。",
+        "aip_inspiration": [
+          "关键设计亮点在于「按会话能力而非按请求内容」做准入判断——即使用户本次只问了普通问题，只要其会话有权访问白名单外的敏感数据就直接拦截，从根本上杜绝间接泄露风险。"
+        ],
+        "feature_specs": [
+          {
+            "component_name": "Allowed Markings Policy（LLM 数据访问白名单策略）",
+            "arch_layer": "L5 安全治理与工程落地 (Markings 权限 / 架构理念 / FDE 模式)",
+            "palantir_spec": "管理员在 Control Panel 的 AIP settings 中配置一份强制 Marking 白名单，作为所有 Palantir 官方模型的默认准入策略。注册模型可单独设置覆盖策略，完全替代默认策略且可更宽松或更严格。校验逻辑是看用户会话令牌上的全部可用 Marking 是否都在白名单内，而非看请求数据本身是否带标记。",
+            "our_action": "适用于多密级数据共存的企业场景，核心思路是把安全判断锚定在用户会话的数据访问能力上而非单次请求内容上，从源头阻断高密级上下文向模型的意外流入。"
+          }
+        ]
+      }
     },
     "https://www.palantir.com/docs/foundry/aip/aip-security/": {
       "url": "https://www.palantir.com/docs/foundry/aip/aip-security/",
@@ -399,9 +422,33 @@
       "summary": "Palantir AIP 官方产品文档核心模块拆解：AIP 官方文档：LLM 容量管理与限流机制",
       "score": 8,
       "reason": "解析 LLM 容量管理与限流机制，包括请求队列、资源配额、熔断策略、负载均衡等，保障生产环境稳定性",
-      "status": "unread",
+      "status": "sent",
       "added_at": "2026-11-16",
-      "sent_at": ""
+      "sent_at": "2026-11-30",
+      "bitable_synced": true,
+      "insight_archive": {
+        "title": "LLM容量管理：三层限流与模型白名单配额",
+        "feature_tag": "权限安全与Evals评测",
+        "arch_layer": "L3 Agent 编排与评测层 (AIP Logic / Agent Studio / AIP Evals)",
+        "arch_position": "位于 AIP 平台治理层，为所有上层 Agent、Pipeline、交互应用提供统一的 LLM 调用容量管控与可观测性",
+        "related_history": "与已推送的 Markings（数据访问白名单）形成互补：Markings 管「能碰哪些数据」，本模块管「能用多少算力、能调哪个模型」",
+        "core_concept": "LLM 供应商按账户限制每分钟令牌数和请求数，企业内多项目多用户共享有限容量时，需要分层配额防止互相挤占导致生产工作流被实验流量拖垮。",
+        "product_mechanics": [
+          "容量按租户总量、项目百分比、单用户绝对值三层独立管控，每个模型容量互不影响；请求按来源分为项目归属和用户归属两条互斥通道分别限流，批处理流量自动封顶在总容量的80%以保障交互查询优先。"
+        ],
+        "scenario_usage": "管理员发现某实验项目的批量管道频繁打满租户配额，导致生产客服机器人响应超时；通过项目限流将实验项目压到10%，并将批处理调度到周末错峰执行。",
+        "aip_inspiration": [
+          "模型覆盖机制把容量配额变成了模型准入白名单——基础限额设0%再逐个开放指定模型百分比，一个配置同时解决算力分配和模型合规两个问题。"
+        ],
+        "feature_specs": [
+          {
+            "component_name": "Project Rate Limits & Model Overrides（项目级模型配额与准入控制）",
+            "arch_layer": "L3 Agent 编排与评测层 (AIP Logic / Agent Studio / AIP Evals)",
+            "palantir_spec": "管理员在 Resource Management 中为不同项目分组设定各自可使用的租户容量百分比，按模型独立生效。每组内可添加模型覆盖项：将基础限额设为0%后仅对审批通过的模型开放指定百分比，未列入的模型自动不可用，相当于用配额配置实现了模型准入白名单。",
+            "our_action": "适用于多团队共享大模型资源时既要防挤占又要管控模型合规的场景；核心思路是把「允许用哪个模型」和「分配多少容量」合并成一个百分比配置动作，避免维护两套独立规则。"
+          }
+        ]
+      }
     },
     "https://x.com/chadwahl/status/1990502846752583982": {
       "url": "https://x.com/chadwahl/status/1990502846752583982",
@@ -3684,9 +3731,33 @@
       "full_text": "",
       "score": 7,
       "feature_focus": "Apollo 持续交付/升级编排模块：在 AI 加速代码产出背景下如何可控地管理补丁与版本发布",
-      "status": "unread",
+      "status": "sent",
       "added_at": "2026-11-19",
-      "sent_at": ""
+      "sent_at": "2026-11-30",
+      "bitable_synced": true,
+      "insight_archive": {
+        "title": "Apollo：AI加速代码产出下的可控升级交付",
+        "feature_tag": "行业工作流与落地范式",
+        "arch_layer": "L5 安全治理与工程落地 (Markings 权限 / 架构理念 / FDE 模式)",
+        "arch_position": "平台基础设施层，为 Foundry 和 AIP 提供跨环境的软件部署、监控与版本更新能力",
+        "related_history": "",
+        "core_concept": "AI大幅加速漏洞发现与补丁产出速度后，密集修复反而压垮生产系统引发宕机，需要一套机制管控升级节奏而非一味求快。",
+        "product_mechanics": [
+          "Apollo作为持续交付与基础设施控制平面，让Foundry和AIP能在联邦合规等受监管环境中自主完成软件的部署、监控和版本更新，将升级交付从人工逐次操作变为平台级自动编排。"
+        ],
+        "scenario_usage": "华尔街与NSA向国会证实：AI模型发现大量漏洞后，赶在攻击前集中修补的 rush 导致系统过载宕机——问题不是AI本身，而是缺乏对补丁发布节奏的编排管控。",
+        "aip_inspiration": [
+          "当AI让代码变更速度指数级提升时，瓶颈从'写代码'转移到'安全地把代码送上线'，持续交付编排成为AI时代的关键基础设施而非可选项。"
+        ],
+        "feature_specs": [
+          {
+            "component_name": "Apollo（持续交付与升级编排控制平面）",
+            "arch_layer": "L5 安全治理与工程落地 (Markings 权限 / 架构理念 / FDE 模式)",
+            "palantir_spec": "Apollo是Palantir的持续交付与基础设施控制平面，负责让Foundry和AIP在包括联邦合规在内的多种受监管环境中自主完成软件部署、运行监控和版本更新。它解决的核心问题是：当AI加速了代码和补丁的产出速度，如何以可控的节奏把变更安全送达生产环境，而不是让密集升级压垮系统。",
+            "our_action": "适用于AI辅助开发导致变更频率远超传统发布节奏的场景，核心设计思路是把升级交付本身当作需要编排和约束的工程问题，而非简单的CI/CD流水线延伸。"
+          }
+        ]
+      }
     },
     "https://www.youtube.com/watch?v=-502LXRsNSI": {
       "url": "https://www.youtube.com/watch?v=-502LXRsNSI",
@@ -4526,7 +4597,7 @@
       "status": "unread",
       "added_at": "2026-11-26",
       "sent_at": "",
-      "fetch_fail_count": 1
+      "fetch_fail_count": 2
     },
     "https://www.youtube.com/watch?v=uXN_GQYmT7s": {
       "url": "https://www.youtube.com/watch?v=uXN_GQYmT7s",
@@ -4695,7 +4766,7 @@
       "full_text": "",
       "score": 8,
       "feature_focus": "Foundry 数据接入到 Ontology 对象化的全过程：原始文件如何映射为对象、属性与链接",
-      "status": "unread",
+      "status": "insufficient_content",
       "added_at": "2026-11-28",
       "sent_at": "",
       "fetch_fail_count": 2
@@ -4789,6 +4860,58 @@
       "feature_focus": "Palantir 与 OpenAI/Anthropic 在政府机密级 LLM 基础设施上的战略合作关系与生态定位（偏宏观战略叙事，无具体产品功能拆解）",
       "status": "rejected",
       "added_at": "2026-11-29",
+      "sent_at": ""
+    },
+    "https://x.com/chadwahl/status/2127073939092643958": {
+      "url": "https://x.com/chadwahl/status/2127073939092643958",
+      "raw_url": "",
+      "title": "@chadwahl 产品洞察：I get a lot of “looks” when we say “Protect your Alpha” or “Protect your Sovereignty” Like what...",
+      "source": "X @chadwahl (Palantir Ontology架构师)",
+      "summary": "I get a lot of “looks” when we say “Protect your Alpha” or “Protect your Sovereignty” Like what does that actually mean? Ontology = world model (data + logic + action + security) You act with intent → how close did the intent come to actual outcome Ontology captures both Show more 28 169 7.1K",
+      "full_text": "",
+      "score": 8,
+      "feature_focus": "Ontology 作为世界模型的本质：data+logic+action+security 四要素，以及意图(intent)与实际结果(outcome)的闭环捕获",
+      "status": "unread",
+      "added_at": "2026-11-30",
+      "sent_at": ""
+    },
+    "https://x.com/chadwahl/status/2127066127415361651": {
+      "url": "https://x.com/chadwahl/status/2127066127415361651",
+      "raw_url": "",
+      "title": "@chadwahl 产品洞察：Evals are the most durable thing you can build I love that I can see evals directly in a workfl...",
+      "source": "X @chadwahl (Palantir Ontology架构师)",
+      "summary": "Evals are the most durable thing you can build I love that I can see evals directly in a workflow lineage now, pretty slick 24 378 14K",
+      "full_text": "",
+      "score": 7,
+      "feature_focus": "AIP Evals 评估能力嵌入工作流血缘(lineage)，实现评估结果的可视化追踪",
+      "status": "unread",
+      "added_at": "2026-11-30",
+      "sent_at": ""
+    },
+    "https://www.youtube.com/watch?v=shs72uuwfmA": {
+      "url": "https://www.youtube.com/watch?v=shs72uuwfmA",
+      "raw_url": "",
+      "title": "[视频 · Learn Palantir Foundry] Part 4: Palantir Foundry Action Types | In-Depth Explanation",
+      "source": "YouTube 模块深挖·Action与对象视图 (Learn Palantir Foundry)",
+      "summary": "YouTube 频道 Learn Palantir Foundry 视频讲解：Part 4: Palantir Foundry Action Types | In-Depth Explanation。简介：Full Course on Udemy : https://www.udemy.com/course/palantir-foundry-basics-to-real-world-architecture/?",
+      "full_text": "",
+      "score": 9,
+      "feature_focus": "Foundry Action Types 机制的深度拆解：对象视图与 Action 如何驱动 Ontology 写回与业务操作",
+      "status": "unread",
+      "added_at": "2026-11-30",
+      "sent_at": ""
+    },
+    "https://medium.com/@chlwnsdyd89/%ED%8C%94%EB%9E%80%ED%8B%B0%EC%96%B4%EB%8A%94-%EC%99%9C-%EA%B3%A0%ED%8F%89%EA%B0%80%EC%9D%B8%EA%B0%80-%EC%98%A8%ED%86%A8%EB%A1%9C%EC%A7%80%EB%9D%BC%EB%8A%94-%ED%8F%AC%EC%9E%A5%EC%A7%80%EC%99%80-fde%EC%9D%98-%EC%8B%A4%EC%B2%B4-c186345b9ad2?source=rss------palantir-5": {
+      "url": "https://medium.com/@chlwnsdyd89/%ED%8C%94%EB%9E%80%ED%8B%B0%EC%96%B4%EB%8A%94-%EC%99%9C-%EA%B3%A0%ED%8F%89%EA%B0%80%EC%9D%B8%EA%B0%80-%EC%98%A8%ED%86%A8%EB%A1%9C%EC%A7%80%EB%9D%BC%EB%8A%94-%ED%8F%AC%EC%9E%A5%EC%A7%80%EC%99%80-fde%EC%9D%98-%EC%8B%A4%EC%B2%B4-c186345b9ad2?source=rss------palantir-5",
+      "raw_url": "",
+      "title": "팔란티어는 왜 고평가인가: ‘온톨로지’라는 포장지와 FDE의 실체",
+      "source": "Medium Palantir 深度专栏",
+      "summary": "모호한 용어 뒤에 가려진 본질, 그리고 소멸하는 해자 Continue reading on Medium »",
+      "full_text": "",
+      "score": 3,
+      "feature_focus": "以估值/护城河视角批判性讨论 Ontology 概念包装与 FDE 模式，偏商业分析而非产品功能",
+      "status": "rejected",
+      "added_at": "2026-11-30",
       "sent_at": ""
     }
   }

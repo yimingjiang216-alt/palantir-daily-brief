@@ -16,10 +16,13 @@
 [L5 安全治理与落地范式] Markings 细粒度权限穿透  |  可解释审计追踪  |  FDE 驻场工程孵化模式
 ```
 
-## 📅 已推送洞察总览表（共 36 篇）
+## 📅 已推送洞察总览表（共 39 篇）
 
 | 推送日期 | 架构层级 | 洞察标题 | 核心功能切面 | 来源 |
 | :--- | :--- | :--- | :--- | :--- |
+| 2026-11-30 | L5 安全治理与工程落地 | **Markings：用白名单管住 LLM 能碰哪些数据** |  | [Palantir AIP 官方文档](https://www.palantir.com/docs/foundry/aip/control-llm-data-access-with-markings/) |
+| 2026-11-30 | L3 Agent 编排与评测层 | **LLM容量管理：三层限流与模型白名单配额** |  | [Palantir AIP 官方文档](https://www.palantir.com/docs/foundry/aip/llm-capacity-management/) |
+| 2026-11-30 | L5 安全治理与工程落地 | **Apollo：AI加速代码产出下的可控升级交付** | Apollo 持续交付/升级编排模块：在 AI 加速代码产出背景下如何可控地管理补丁与版本发布 | [X @ssankar (Palantir CTO产品思考)](https://x.com/ssankar/status/2122881867817030081) |
 | 2026-11-29 | L2 本体与动作层 | **Interfaces：跨实体共性属性与统一动作的多态抽象** | Interface 抽象实现不同业务实体共性属性与统一动作的多态建模能力 | [Palantir 官方产品文档](https://www.palantir.com/docs/foundry/interfaces/interface-overview) |
 | 2026-11-29 | L2 本体与动作层 | **Object Views：单实体全景视图与操作中枢** | Object Views 构建单个业务实体的全景视图与可执行 Action 操作中枢 | [Palantir 官方产品文档](https://www.palantir.com/docs/foundry/object-views/overview) |
 | 2026-11-29 | L5 安全治理与工程落地 | **AI伦理治理：把公平性检测嵌入数据准备与模型评估全链路** |  | [Palantir AIP 官方文档](https://www.palantir.com/docs/foundry/aip/ethics-governance/) |
@@ -154,7 +157,16 @@
   - 【通用设计精髓与认知校准】常规直觉认为 AI 应直接操作系统，但 Palantir 的真实做法是‘反向写回’：让 AI 只能‘申请’，平台才是‘执行者’。这打破了‘大模型即代理’的幻想，真正实现了‘可控、可审计、可追溯’的可信执行，是 AIP 从‘会答’走向‘能做’的核心跃迁。
   - 【对标框架落位与起步取舍】该能力应沉淀于‘数据本体底座’层，当前起步阶段不必追求全局图谱，优先聚焦一个业务闭环子图（如安全运营），先建好 Object/Link/Action 类型，再对接 Agent 编排运行时。重点抄作业的是：Action 的前置条件+执行流水线+审计日志三件套，而非复杂图结构
 
-## L3 Agent 编排与评测层 (AIP Logic / Agent Studio / AIP Evals)（已沉淀 14 篇）
+## L3 Agent 编排与评测层 (AIP Logic / Agent Studio / AIP Evals)（已沉淀 15 篇）
+
+### [2026-11-30] LLM容量管理：三层限流与模型白名单配额
+- **原文**：[Palantir AIP 官方文档 — AIP 官方文档：LLM 容量管理与限流机制](https://www.palantir.com/docs/foundry/aip/llm-capacity-management/)
+- **1. 解决什么业务痛点**：LLM 供应商按账户限制每分钟令牌数和请求数，企业内多项目多用户共享有限容量时，需要分层配额防止互相挤占导致生产工作流被实验流量拖垮。
+- **2. 这个功能是怎么工作的**：
+  - 容量按租户总量、项目百分比、单用户绝对值三层独立管控，每个模型容量互不影响；请求按来源分为项目归属和用户归属两条互斥通道分别限流，批处理流量自动封顶在总容量的80%以保障交互查询优先。
+- **业务场景实例**：管理员发现某实验项目的批量管道频繁打满租户配额，导致生产客服机器人响应超时；通过项目限流将实验项目压到10%，并将批处理调度到周末错峰执行。
+- **3. 产品设计亮点与取舍**：
+  - 模型覆盖机制把容量配额变成了模型准入白名单——基础限额设0%再逐个开放指定模型百分比，一个配置同时解决算力分配和模型合规两个问题。
 
 ### [2026-11-28] Regional GPU Hubs：LoRA 适配器热部署到共享算力池
 - **原文**：[X @PalantirTech (官方产品与DevCon动态) — @PalantirTech 产品洞察：Sovereign models require sovereign compute. At DevCon 7, Palantir Software Engineers launch Reg...](https://x.com/PalantirTech/status/2122426136520953879)
@@ -341,7 +353,25 @@
   - 取舍差异：放弃了通用REST API的灵活性，外部应用只能调用注册时勾选的Object Types和Actions，无法绕过Schema约束自由拼查询；换来的是编译期类型安全和统一的鉴权收敛，省掉每个应用自建OAuth和序列化层的重复工作
   - 最小实现要素：需定义应用注册表(app_id, allowed_object_types[], allowed_action_types[])、代码生成器读取Ontology Schema输出强类型客户端、SDK内置OAuth token刷新逻辑、Action调用前本地参数校验器(必填检查+枚举白名单)
 
-## L5 安全治理与工程落地 (Markings 权限 / 架构理念 / FDE 模式)（已沉淀 10 篇）
+## L5 安全治理与工程落地 (Markings 权限 / 架构理念 / FDE 模式)（已沉淀 12 篇）
+
+### [2026-11-30] Markings：用白名单管住 LLM 能碰哪些数据
+- **原文**：[Palantir AIP 官方文档 — AIP 官方文档：用 Markings 控制 LLM 数据访问权限](https://www.palantir.com/docs/foundry/aip/control-llm-data-access-with-markings/)
+- **1. 解决什么业务痛点**：防止用户会话中携带的高敏感级别数据通过 LLM 请求泄露给未授权的模型，即使请求本身并未显式包含该敏感数据。
+- **2. 这个功能是怎么工作的**：
+  - AIP 检查发起请求的用户会话令牌上所有可用的强制 Marking，只要有任何一个不在管理员配置的白名单内就拒绝整个请求，无论本次请求实际携带的数据是否带有该 Marking；此规则同时适用于交互使用和自动化工作流。
+- **业务场景实例**：企业内不同部门用户拥有不同数据密级访问权限，管理员需要确保高密级用户的会话不会将敏感上下文送入未经审批的外部模型。
+- **3. 产品设计亮点与取舍**：
+  - 关键设计亮点在于「按会话能力而非按请求内容」做准入判断——即使用户本次只问了普通问题，只要其会话有权访问白名单外的敏感数据就直接拦截，从根本上杜绝间接泄露风险。
+
+### [2026-11-30] Apollo：AI加速代码产出下的可控升级交付
+- **原文**：[X @ssankar (Palantir CTO产品思考) — @ssankar 产品洞察：There is a reason we made Apollo. The only way to responsible manage upgrade delivery as AI inf...](https://x.com/ssankar/status/2122881867817030081)
+- **1. 解决什么业务痛点**：AI大幅加速漏洞发现与补丁产出速度后，密集修复反而压垮生产系统引发宕机，需要一套机制管控升级节奏而非一味求快。
+- **2. 这个功能是怎么工作的**：
+  - Apollo作为持续交付与基础设施控制平面，让Foundry和AIP能在联邦合规等受监管环境中自主完成软件的部署、监控和版本更新，将升级交付从人工逐次操作变为平台级自动编排。
+- **业务场景实例**：华尔街与NSA向国会证实：AI模型发现大量漏洞后，赶在攻击前集中修补的 rush 导致系统过载宕机——问题不是AI本身，而是缺乏对补丁发布节奏的编排管控。
+- **3. 产品设计亮点与取舍**：
+  - 当AI让代码变更速度指数级提升时，瓶颈从'写代码'转移到'安全地把代码送上线'，持续交付编排成为AI时代的关键基础设施而非可选项。
 
 ### [2026-11-29] AI伦理治理：把公平性检测嵌入数据准备与模型评估全链路
 - **原文**：[Palantir AIP 官方文档 — AIP 官方文档：AI 伦理治理与人工审查闭环](https://www.palantir.com/docs/foundry/aip/ethics-governance/)
