@@ -16,10 +16,13 @@
 [L5 安全治理与落地范式] Markings 细粒度权限穿透  |  可解释审计追踪  |  FDE 驻场工程孵化模式
 ```
 
-## 📅 已推送洞察总览表（共 39 篇）
+## 📅 已推送洞察总览表（共 42 篇）
 
 | 推送日期 | 架构层级 | 洞察标题 | 核心功能切面 | 来源 |
 | :--- | :--- | :--- | :--- | :--- |
+| 2026-12-01 | L2 本体与动作层 | **UModel反射机制：Agent动态发现可用方法** |  | [GitHub 深度专题 (palantir-aip-study)](https://github.com/wwwweeia/palantir-aip-study/blob/main/06-umodel-alibaba-semantic-runtime.md) |
+| 2026-12-01 | L3 Agent 编排与评测层 | **Agent Manager：按会话粒度追踪 Agent 执行链路** | AIP 可观测性体系：LLM 与 Agent 调用链路追踪、Token 消耗与执行延迟监控 | [Palantir 官方产品文档](https://www.palantir.com/docs/foundry/aip/aip-observability) |
+| 2026-12-01 | L3 Agent 编排与评测层 | **Compute Modules：容器化模型注册为平台一等公民** |  | [Palantir AIP 官方文档](https://www.palantir.com/docs/foundry/aip/compute-module-backed-models/) |
 | 2026-11-30 | L5 安全治理与工程落地 | **Markings：用白名单管住 LLM 能碰哪些数据** |  | [Palantir AIP 官方文档](https://www.palantir.com/docs/foundry/aip/control-llm-data-access-with-markings/) |
 | 2026-11-30 | L3 Agent 编排与评测层 | **LLM容量管理：三层限流与模型白名单配额** |  | [Palantir AIP 官方文档](https://www.palantir.com/docs/foundry/aip/llm-capacity-management/) |
 | 2026-11-30 | L5 安全治理与工程落地 | **Apollo：AI加速代码产出下的可控升级交付** | Apollo 持续交付/升级编排模块：在 AI 加速代码产出背景下如何可控地管理补丁与版本发布 | [X @ssankar (Palantir CTO产品思考)](https://x.com/ssankar/status/2122881867817030081) |
@@ -75,7 +78,15 @@
   - 取舍差异：放弃了数据库原生 upsert 能力，要求开发者自行用窗口函数建模 latest-state-per-key；换来的是每次构建都有事务级原子性和可回溯的版本链，失败不会污染下游消费
   - 最小实现要素：需定义 changelog 表含业务主键、updated_at、ingested_at 三个排序字段；transform 元数据存 semantic_version 整型与 last_committed_offset；输出表按业务日期分区；校验规则为 cast 后 null_rate 超阈值则 FAIL 阻断提交
 
-## L2 本体与动作层 (Ontology / Object Views / Action Types / Functions)（已沉淀 8 篇）
+## L2 本体与动作层 (Ontology / Object Views / Action Types / Functions)（已沉淀 9 篇）
+
+### [2026-12-01] UModel反射机制：Agent动态发现可用方法
+- **原文**：[GitHub 深度专题 (palantir-aip-study) — 语义运行时对比：Palantir Ontology 与阿里 UModel 架构异同](https://github.com/wwwweeia/palantir-aip-study/blob/main/06-umodel-alibaba-semantic-runtime.md)
+- **1. 解决什么业务痛点**：Agent接入语义层时需要预先写死能力清单，UModel用运行时反射让Agent自主发现当前对象支持哪些方法，无需静态注册。
+- **2. 这个功能是怎么工作的**：
+  - Agent先对目标EntitySet调用内置的list_method查询，拿到该对象类型当前注册的所有方法名、参数和描述，再按返回结果动态选择并调用具体方法，整个过程不依赖预写的提示词。
+- **3. 产品设计亮点与取舍**：
+  - 核心亮点是把能力发现从静态配置变成运行时查询，适用于对象类型频繁变化或需要对接多种外部Agent的场景；边界是仅覆盖语义层，不含权限治理和操作编排。
 
 ### [2026-11-29] Interfaces：跨实体共性属性与统一动作的多态抽象
 - **原文**：[Palantir 官方产品文档 — Ontology 官方文档：Interfaces（本体接口抽象与多态建模）](https://www.palantir.com/docs/foundry/interfaces/interface-overview)
@@ -157,7 +168,25 @@
   - 【通用设计精髓与认知校准】常规直觉认为 AI 应直接操作系统，但 Palantir 的真实做法是‘反向写回’：让 AI 只能‘申请’，平台才是‘执行者’。这打破了‘大模型即代理’的幻想，真正实现了‘可控、可审计、可追溯’的可信执行，是 AIP 从‘会答’走向‘能做’的核心跃迁。
   - 【对标框架落位与起步取舍】该能力应沉淀于‘数据本体底座’层，当前起步阶段不必追求全局图谱，优先聚焦一个业务闭环子图（如安全运营），先建好 Object/Link/Action 类型，再对接 Agent 编排运行时。重点抄作业的是：Action 的前置条件+执行流水线+审计日志三件套，而非复杂图结构
 
-## L3 Agent 编排与评测层 (AIP Logic / Agent Studio / AIP Evals)（已沉淀 15 篇）
+## L3 Agent 编排与评测层 (AIP Logic / Agent Studio / AIP Evals)（已沉淀 17 篇）
+
+### [2026-12-01] Agent Manager：按会话粒度追踪 Agent 执行链路
+- **原文**：[Palantir 官方产品文档 — AIP 官方文档：AIP 可观测性与生产环境监控](https://www.palantir.com/docs/foundry/aip/aip-observability)
+- **1. 解决什么业务痛点**：Agent 在生产环境多步调用 LLM 和工具时，出错难定位、耗时难归因，需要按会话维度还原完整执行链路才能排查问题。
+- **2. 这个功能是怎么工作的**：
+  - Agent Manager 提供「Investigate a session」能力，以单次会话为最小调查单元，将 Agent 在该会话中的多轮 LLM 调用、工具选择与执行结果串联呈现，支持逐步回溯定位异常节点。
+- **业务场景实例**：当业务用户反馈某次 Agent 对话给出了错误答案或响应极慢时，运维人员通过会话 ID 进入 Agent Manager，逐步查看每一轮的输入输出与耗时，快速锁定是 prompt 问题、工具返回异常还是模型本身幻觉。
+- **3. 产品设计亮点与取舍**：
+  - 关键设计点在于以「会话」而非单次 API 调用作为可观测性的原子粒度，天然匹配 Agent 多轮交互的业务语义，避免了传统日志按请求散落难以拼图的痛点。
+
+### [2026-12-01] Compute Modules：容器化模型注册为平台一等公民
+- **原文**：[Palantir AIP 官方文档 — AIP 官方文档：计算模块驱动的模型服务 (Compute Modules)](https://www.palantir.com/docs/foundry/aip/compute-module-backed-models/)
+- **1. 解决什么业务痛点**：企业需要在自有算力上跑开源或定制模型，同时让这些模型像官方模型一样被平台所有应用无缝调用，而不是各自对接。
+- **2. 这个功能是怎么工作的**：
+  - 将推理服务打包为容器并声明端口和最少一个副本，在控制面板注册时填写模型标识、勾选推理/结构化输出/工具调用三项能力开关，再按需配置独立的数据访问策略和速率限制，注册完成后该模型自动出现在全平台模型选择器中。
+- **业务场景实例**：两类典型场景：一是在自有 GPU 上部署开源模型满足数据主权或离线环境要求；二是搭建统一代理层，在请求到达外部供应商前做格式转换、提示注入或敏感数据脱敏，甚至将多个供应商聚合在一个注册模型背后。
+- **3. 产品设计亮点与取舍**：
+  - 关键设计在于用「能力声明」而非硬编码适配来打通上下游——注册时显式勾选推理、结构化输出、工具调用三项能力，平台据此决定哪些高级应用可以使用该模型，实现了接入标准化与应用兼容性的解耦。
 
 ### [2026-11-30] LLM容量管理：三层限流与模型白名单配额
 - **原文**：[Palantir AIP 官方文档 — AIP 官方文档：LLM 容量管理与限流机制](https://www.palantir.com/docs/foundry/aip/llm-capacity-management/)

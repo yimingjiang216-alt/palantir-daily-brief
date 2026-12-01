@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30 01:04:11",
+  "updated_at": "2026-12-01 01:04:25",
   "items": {
     "https://github.com/wwwweeia/palantir-aip-study/blob/main/01-palantir-aip-ontology.md": {
       "url": "https://github.com/wwwweeia/palantir-aip-study/blob/main/01-palantir-aip-ontology.md",
@@ -143,9 +143,26 @@
       "summary": "开源专题《palantir-aip-study》深度拆解章节：语义运行时对比：Palantir Ontology 与阿里 UModel 架构异同",
       "score": 9,
       "reason": "进行语义运行时架构级对比，深入剖析 Palantir Ontology 与阿里 UModel 在数据建模范式、语义一致性、动态演化能力上的本质差异与适用场景",
-      "status": "unread",
+      "status": "sent",
       "added_at": "2026-11-16",
-      "sent_at": ""
+      "sent_at": "2026-12-01",
+      "bitable_synced": true,
+      "insight_archive": {
+        "title": "UModel反射机制：Agent动态发现可用方法",
+        "feature_tag": "Ontology与动作建模",
+        "arch_layer": "L2 本体与动作层 (Ontology / Object Views / Action Types / Functions)",
+        "arch_position": "",
+        "related_history": "",
+        "core_concept": "Agent接入语义层时需要预先写死能力清单，UModel用运行时反射让Agent自主发现当前对象支持哪些方法，无需静态注册。",
+        "product_mechanics": [
+          "Agent先对目标EntitySet调用内置的list_method查询，拿到该对象类型当前注册的所有方法名、参数和描述，再按返回结果动态选择并调用具体方法，整个过程不依赖预写的提示词。"
+        ],
+        "scenario_usage": "",
+        "aip_inspiration": [
+          "核心亮点是把能力发现从静态配置变成运行时查询，适用于对象类型频繁变化或需要对接多种外部Agent的场景；边界是仅覆盖语义层，不含权限治理和操作编排。"
+        ],
+        "feature_specs": []
+      }
     },
     "https://www.palantir.com/docs/foundry/aip/overview/": {
       "url": "https://www.palantir.com/docs/foundry/aip/overview/",
@@ -374,9 +391,26 @@
       "summary": "Palantir AIP 官方产品文档核心模块拆解：AIP 官方文档：计算模块驱动的模型服务 (Compute Modules)",
       "score": 8,
       "reason": "深入解析 Compute Modules 架构，展示如何将模型服务与计算逻辑解耦，支持弹性扩展、资源隔离与任务调度优化",
-      "status": "unread",
+      "status": "sent",
       "added_at": "2026-11-16",
-      "sent_at": ""
+      "sent_at": "2026-12-01",
+      "bitable_synced": true,
+      "insight_archive": {
+        "title": "Compute Modules：容器化模型注册为平台一等公民",
+        "feature_tag": "AIP Logic与Agent编排",
+        "arch_layer": "L3 Agent 编排与评测层 (AIP Logic / Agent Studio / AIP Evals)",
+        "arch_position": "位于 AIP 模型服务层，是连接底层计算资源（GPU/容器）与上层应用（AI FDE、AIP Analyst 等）的标准化桥梁，让自托管或代理模型获得与官方模型完全一致的平台级调度能力。",
+        "related_history": "与已推送的「LLM 容量管理与限流机制」形成互补——限流解决的是调用侧的资源管控，而 Compute Modules 解决的是供给侧的模型接入标准化问题；与「Markings 控制 LLM 数据访问权限」衔接，注册时可单独配置模型级数据访问策略覆盖全局策略。",
+        "core_concept": "企业需要在自有算力上跑开源或定制模型，同时让这些模型像官方模型一样被平台所有应用无缝调用，而不是各自对接。",
+        "product_mechanics": [
+          "将推理服务打包为容器并声明端口和最少一个副本，在控制面板注册时填写模型标识、勾选推理/结构化输出/工具调用三项能力开关，再按需配置独立的数据访问策略和速率限制，注册完成后该模型自动出现在全平台模型选择器中。"
+        ],
+        "scenario_usage": "两类典型场景：一是在自有 GPU 上部署开源模型满足数据主权或离线环境要求；二是搭建统一代理层，在请求到达外部供应商前做格式转换、提示注入或敏感数据脱敏，甚至将多个供应商聚合在一个注册模型背后。",
+        "aip_inspiration": [
+          "关键设计在于用「能力声明」而非硬编码适配来打通上下游——注册时显式勾选推理、结构化输出、工具调用三项能力，平台据此决定哪些高级应用可以使用该模型，实现了接入标准化与应用兼容性的解耦。"
+        ],
+        "feature_specs": []
+      }
     },
     "https://www.palantir.com/docs/foundry/aip/build-a-proxy-or-federation-layer/": {
       "url": "https://www.palantir.com/docs/foundry/aip/build-a-proxy-or-federation-layer/",
@@ -1357,9 +1391,33 @@
       "summary": "解析生产环境中如何追踪 LLM 与 Agent 的调用链路、Token 消耗与执行延迟。",
       "score": 9,
       "feature_focus": "AIP 可观测性体系：LLM 与 Agent 调用链路追踪、Token 消耗与执行延迟监控",
-      "status": "unread",
+      "status": "sent",
       "added_at": "2026-11-16",
-      "sent_at": ""
+      "sent_at": "2026-12-01",
+      "bitable_synced": true,
+      "insight_archive": {
+        "title": "Agent Manager：按会话粒度追踪 Agent 执行链路",
+        "feature_tag": "AIP Logic与Agent编排",
+        "arch_layer": "L3 Agent 编排与评测层 (AIP Logic / Agent Studio / AIP Evals)",
+        "arch_position": "位于 Agent 编排层的运维侧，与 Agent Builder（构建）、Agent SDK（开发）形成「建-跑-查」三件套，是 Agent 上线后定位问题的核心入口。",
+        "related_history": "此前已推送 Markings 权限管控和 LLM 容量限流，本篇补齐生产运行态的可观测能力——权限管的是「能不能调」，限流管的是「调多少」，可观测性管的是「调了之后发生了什么」。",
+        "core_concept": "Agent 在生产环境多步调用 LLM 和工具时，出错难定位、耗时难归因，需要按会话维度还原完整执行链路才能排查问题。",
+        "product_mechanics": [
+          "Agent Manager 提供「Investigate a session」能力，以单次会话为最小调查单元，将 Agent 在该会话中的多轮 LLM 调用、工具选择与执行结果串联呈现，支持逐步回溯定位异常节点。"
+        ],
+        "scenario_usage": "当业务用户反馈某次 Agent 对话给出了错误答案或响应极慢时，运维人员通过会话 ID 进入 Agent Manager，逐步查看每一轮的输入输出与耗时，快速锁定是 prompt 问题、工具返回异常还是模型本身幻觉。",
+        "aip_inspiration": [
+          "关键设计点在于以「会话」而非单次 API 调用作为可观测性的原子粒度，天然匹配 Agent 多轮交互的业务语义，避免了传统日志按请求散落难以拼图的痛点。"
+        ],
+        "feature_specs": [
+          {
+            "component_name": "Agent Manager（Agent 会话调试与运行监控）",
+            "arch_layer": "L3 Agent 编排与评测层 (AIP Logic / Agent Studio / AIP Evals)",
+            "palantir_spec": "Agent Manager 是 Palantir 为已部署 Agent 提供的生产运维模块，核心能力是按会话维度调查 Agent 的完整执行过程。文档明确列出「Investigate a session」功能入口，意味着每次用户与 Agent 的交互都被记录为一个可追溯的会话对象，运维者可以进入该会话查看 Agent 在各步骤中做了什么决策、调用了哪些工具、每步返回了什么结果，从而定位失败或异常的根因。",
+            "our_action": "适用于 Agent 上线后「用户说不好用但开发复现不了」的典型痛点。核心设计思路是把会话作为一等公民持久化，让每一次生产交互都自带完整的调试上下文，而不是事后靠拼日志还原现场。"
+          }
+        ]
+      }
     },
     "https://www.palantir.com/docs/foundry/aip/ethics-governance": {
       "url": "https://www.palantir.com/docs/foundry/aip/ethics-governance",
@@ -4594,7 +4652,7 @@
       "full_text": "",
       "score": 9,
       "feature_focus": "AIP Evals深度教程：版本固定、重复测试、多次运行对比与阈值扫描的LLM评估机制",
-      "status": "unread",
+      "status": "insufficient_content",
       "added_at": "2026-11-26",
       "sent_at": "",
       "fetch_fail_count": 2
@@ -4912,6 +4970,33 @@
       "feature_focus": "以估值/护城河视角批判性讨论 Ontology 概念包装与 FDE 模式，偏商业分析而非产品功能",
       "status": "rejected",
       "added_at": "2026-11-30",
+      "sent_at": ""
+    },
+    "https://www.youtube.com/watch?v=hQZgXyaajy0": {
+      "url": "https://www.youtube.com/watch?v=hQZgXyaajy0",
+      "raw_url": "",
+      "title": "[视频 · Data Forge] The Full-Stack Palantir Foundry Project: Raw Data to AIP Agent (Ep. 1)",
+      "source": "YouTube 模块深挖·AIP Logic与Agent编排 (Data Forge)",
+      "summary": "YouTube 频道 Data Forge 视频讲解：The Full-Stack Palantir Foundry Project: Raw Data to AIP Agent (Ep. 1)。简介：... problem, medallion architecture (Bronze/Silver/Gold), multi-object ontology modeling, and integrating AIP Logic & Agent Studio.",
+      "full_text": "",
+      "score": 9,
+      "feature_focus": "Foundry 全栈实战工作流：从原始数据经 medallion 分层与多对象 Ontology 建模，到 AIP Logic 与 Agent Studio 的 Agent 编排集成",
+      "status": "unread",
+      "added_at": "2026-12-01",
+      "sent_at": "",
+      "fetch_fail_count": 1
+    },
+    "https://medium.com/@pratik.vyas_10544/why-enterprise-ai-agents-fail-and-how-ontology-fixes-them-a1ea36a9b8ff?source=rss------palantir-5": {
+      "url": "https://medium.com/@pratik.vyas_10544/why-enterprise-ai-agents-fail-and-how-ontology-fixes-them-a1ea36a9b8ff?source=rss------palantir-5",
+      "raw_url": "",
+      "title": "Why Enterprise AI Agents Fail (And How Ontology Fixes Them)",
+      "source": "Medium Palantir 深度专栏",
+      "summary": "From RAG to MCP to Agent Skills — why enterprise AI agents fail without a shared, machine-readable model of your business. Continue reading on Medium »",
+      "full_text": "",
+      "score": 8,
+      "feature_focus": "Ontology 作为企业级机器可读业务语义模型的本质：为何缺少共享本体导致 AI Agent 失败，及其与 RAG/MCP/Agent Skills 的关系",
+      "status": "unread",
+      "added_at": "2026-12-01",
       "sent_at": ""
     }
   }
